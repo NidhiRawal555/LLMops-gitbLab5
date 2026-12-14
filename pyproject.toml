@@ -1,7 +1,7 @@
 [tool.ruff]
 line-length = 88
 target-version = "py39"
-exclude = [".venv"]
+exclude = [".venv", ".venv311"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]

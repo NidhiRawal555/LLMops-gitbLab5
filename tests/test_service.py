@@ -1,6 +1,7 @@
 import pytest
 
 from src import service
+from src.config import MAX_INPUT_LENGTH
 
 
 def test_generate_response_returns_stable_structure(monkeypatch):
@@ -20,3 +21,14 @@ def test_generate_response_rejects_invalid_input(monkeypatch):
 
     with pytest.raises(TypeError):
         service.generate_response(123)
+
+
+def test_generate_response_rejects_text_over_limit(monkeypatch):
+    monkeypatch.setattr(
+        service,
+        "predict",
+        lambda text: pytest.fail("inference should not run for oversized text"),
+    )
+
+    with pytest.raises(ValueError):
+        service.generate_response("x" * (MAX_INPUT_LENGTH + 1))

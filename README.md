@@ -14,8 +14,12 @@ The goal is an understandable local service, not a production-scale platform. Th
 
 ## Setup
 
+Use Python 3.11, matching the version used by CI and the Docker image. The pinned
+PyTorch version is not available for your Python 3.14 environment.
+On macOS with Homebrew, install it first with `brew install python@3.11`.
+
 ```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 make install
 ```
@@ -65,14 +69,12 @@ Complete the TODOs in configuration, model loading and inference, service valida
 
 ## Operational Analysis
 
-Add your answers below after implementing the service:
-
-1. Why should the model be loaded once rather than for every request?
-2. Why is a health endpoint useful?
-3. What should happen when inference fails?
-4. Why should application logic be separated from the API layer?
-5. What metrics would you monitor in a real production LLM service?
-6. What limitations does this simple service have?
+1. **Why load the model once?** Loading is expensive in time and memory. Reusing the cached model avoids repeating initialization for every request, though the first prediction can still have a cold-start delay.
+2. **Why have a health endpoint?** It gives operators and container orchestrators a quick way to check whether the service is responding. This demo's endpoint reports that the API is up; a production readiness check should also verify that required model resources are available.
+3. **What should happen when inference fails?** The service should return an appropriate error without exposing internal details, log enough information to diagnose the failure, and record it in metrics. Invalid input should be rejected as a client error; inference failures should be server errors.
+4. **Why separate application logic from the API layer?** Keeping validation and inference orchestration in the service layer makes them independently testable and reusable. The API layer can focus on HTTP requests, responses, and status codes.
+5. **What production metrics matter?** Track request volume, error rate, and latency percentiles, along with input/output token counts, generation throughput, resource use, and cost. This demo tracks only request count and average latency in memory.
+6. **What are this service's limitations?** It uses a tiny demonstration model and simple synchronous generation. Metrics are in-memory and reset on restart, and the service lacks production features such as authentication, rate limiting, durable monitoring, batching, and autoscaling.
 
 ## Copilot Policy
 
